@@ -2,20 +2,51 @@
 const originalFetch = window.fetch.bind(window);
 window.cavoDebug = window.cavoDebug || new URLSearchParams(location.search).has("debug");
 window.cavoReport = data => Object.assign(window, JSON.parse(data));
+window.cavoQuit = (message, restart) => {
+    if (window.CaVoAndroid && typeof window.CaVoAndroid.closeGame === "function") {
+        window.CaVoAndroid.closeGame();
+        return;
+    }
+    const panel = document.createElement("div");
+    panel.id = "cavo-exit";
+    panel.style.cssText = "position:fixed;inset:0;background:#10121e;color:white;display:grid;place-content:center;gap:24px;z-index:9999999;text-align:center;font:24px sans-serif";
+    const title = document.createElement("div");
+    title.textContent = message;
+    const button = document.createElement("button");
+    button.textContent = restart;
+    button.onclick = () => location.reload();
+    panel.append(title, button);
+    document.body.appendChild(panel);
+};
 let lastPads = null;
 window.cavoHasTouch = () => navigator.maxTouchPoints > 0;
+window.cavoViewportSize = () => JSON.stringify([innerWidth, innerHeight]);
+window.cavoSetDisplayMode = mode => {
+    if (mode === "fullscreen" && !document.fullscreenElement && document.fullscreenEnabled && navigator.userActivation?.isActive) {
+        document.documentElement.requestFullscreen().catch(error => console.warn(error.message));
+    } else if (mode !== "fullscreen" && document.fullscreenElement) {
+        document.exitFullscreen().catch(error => console.warn(error.message));
+    }
+};
 document.addEventListener("DOMContentLoaded", () => {
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
     document.querySelectorAll("canvas").forEach(canvas => {
         canvas.style.touchAction = "none";
         canvas.style.userSelect = "none";
+        canvas.style.position = "fixed";
+        canvas.style.inset = "0";
+        canvas.style.margin = "0";
+        canvas.style.width = "100vw";
+        canvas.style.height = "100vh";
     });
 });
 window.cavoPollGamepads = function() {
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-    const data = JSON.stringify(Array.from(pads, pad => pad ? {
+    const data = JSON.stringify({viewport: [innerWidth, innerHeight], pads: Array.from(pads, pad => pad ? {
         connected: pad.connected, axes: Array.from(pad.axes),
         buttons: Array.from(pad.buttons, button => button.value)
-    } : null));
+    } : null)});
     if (data === lastPads) return "";
     lastPads = data;
     return data;
@@ -171,7 +202,7 @@ config = {
     xtermjs : "1" ,
     _sdl2 : "canvas",
     user_canvas : 0,
-    user_canvas_managed : 0,
+    user_canvas_managed : 1,
     gui_divider : 2,
     ume_block : 1,
     can_close : 0,
