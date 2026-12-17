@@ -51,6 +51,33 @@ window.cavoPollGamepads = function() {
     lastPads = data;
     return data;
 };
+window.cavoWSBox = {sock: null, q: [], state: "idle", err: ""};
+window.cavoWSOpen = function(url) {
+    const b = window.cavoWSBox;
+    b.q = []; b.err = ""; b.state = "connecting";
+    try { if (b.sock) b.sock.close(); } catch (e) {}
+    const ws = new WebSocket(url);
+    b.sock = ws;
+    ws.onopen = () => { b.state = "open"; };
+    ws.onmessage = (e) => { b.q.push(String(e.data)); };
+    ws.onerror = () => { b.state = "error"; b.err = "WebSocket error"; };
+    ws.onclose = () => { if (b.state === "open") b.state = "closed"; };
+};
+window.cavoWSSend = function(s) {
+    const ws = window.cavoWSBox.sock;
+    if (ws && ws.readyState === 1) ws.send(s);
+};
+window.cavoWSPoll = function() {
+    const b = window.cavoWSBox;
+    const out = JSON.stringify({state: b.state, err: b.err, msgs: b.q});
+    b.q = [];
+    return out;
+};
+window.cavoWSClose = function() {
+    const b = window.cavoWSBox;
+    try { if (b.sock) b.sock.close(); } catch (e) {}
+    b.sock = null; b.state = "idle"; b.q = [];
+};
 window.fetch = function(input, init) {
     let url = typeof input === "string" ? input : input.url || String(input);
     const cdn = "https://pygame-web.github.io/cdn/";
@@ -64,13 +91,13 @@ window.fetch = function(input, init) {
     try {
         const u = new URL(url, document.baseURI);
         if (/(^|\/)cavo\.(apk|tar\.gz)$/.test(u.pathname)) {
-            u.searchParams.set("v", "6cabf0d3");
+            u.searchParams.set("v", "025fdc76");
             input = input instanceof Request ? new Request(u.href, input) : u.href;
         }
     } catch (e) { /* URL não parseável: segue o fluxo normal */ }
     return originalFetch(input, init);
 };
-document.title = "CaVo 6cabf0d3";
+document.title = "CaVo 025fdc76";
 </script><script src="./cdn/0.9.3/pythons.js" type=module id="site" data-python="python3.12" data-LINES=42 data-COLUMNS=132 data-os="stdout,gui" async defer>#<!--
 
 print("""
