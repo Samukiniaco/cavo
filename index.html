@@ -64,13 +64,13 @@ window.fetch = function(input, init) {
     try {
         const u = new URL(url, document.baseURI);
         if (/(^|\/)cavo\.(apk|tar\.gz)$/.test(u.pathname)) {
-            u.searchParams.set("v", "6e2aa302");
+            u.searchParams.set("v", "6cabf0d3");
             input = input instanceof Request ? new Request(u.href, input) : u.href;
         }
     } catch (e) { /* URL não parseável: segue o fluxo normal */ }
     return originalFetch(input, init);
 };
-document.title = "CaVo 6e2aa302";
+document.title = "CaVo 6cabf0d3";
 </script><script src="./cdn/0.9.3/pythons.js" type=module id="site" data-python="python3.12" data-LINES=42 data-COLUMNS=132 data-os="stdout,gui" async defer>#<!--
 
 print("""
